@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PIKA PLAY · 放工遊戲市集</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            iosBg: '#F5F5F7',
+            iosCard: '#FFFFFF',
+            iosInk: '#1D1D1F',
+            iosSub: '#6E6E73',
+            iosBlue: '#007AFF',
+            iosCoral: '#FF3B30',
+            iosAmber: '#FF9500',
+            iosMint: '#34C759',
+            iosPurple: '#AF52DE',
+          },
+          fontFamily: {
+            display: ['"Fredoka"', '"Noto Sans TC"', 'sans-serif'],
+            sans: ['"Noto Sans TC"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+    }
+
+    body {
+      background-color: #F5F5F7;
+      color: #1D1D1F;
+      font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app-display {
+      font-family: "Fredoka", "Noto Sans TC", sans-serif;
+    }
+
+    /* Apple App Store Squircle Icon */
+    .squircle {
+      border-radius: 22.5%;
+      box-shadow:
+        0 10px 24px -6px rgba(29, 29, 31, 0.22),
+        0 2px 6px -1px rgba(29, 29, 31, 0.1),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.72);
+    }
+
+    .squircle-sm {
+      border-radius: 22.5%;
+      box-shadow:
+        0 6px 14px -4px rgba(29, 29, 31, 0.2),
+        inset 0 1px 1px rgba(255, 255, 255, 0.65);
+    }
+
+    /* Tactile Spring Buttons */
+    .btn-spring {
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .btn-spring:hover {
+      transform: translateY(-1.5px);
+    }
+    .btn-spring:active {
+      transform: scale(0.95);
+    }
+
+    /* Card Hover Lift */
+    .store-card {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+    }
+    .store-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 20px 38px -14px rgba(29, 29, 31, 0.14);
+    }
+
+    @keyframes sheetPop {
+      from {
+        opacity: 0;
+        transform: translateY(22px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .sheet-pop {
+      animation: sheetPop 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- App Store Top Navigation -->
+  <header class="sticky top-0 z-30 bg-[#F5F5F7]/85 backdrop-blur-xl border-b border-black/[0.06]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 squircle-sm bg-gradient-to-br from-[#FF3B30] via-[#FF9500] to-[#007AFF] p-[2px] shrink-0">
+          <div class="w-full h-full rounded-[20%] bg-[#1D1D1F] flex items-center justify-center">
+            <svg viewBox="0 0 24 24" class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="6" width="20" height="12" rx="4" />
+              <path d="M6 12h4M8 10v4" />
+              <circle cx="15.5" cy="11" r="1" fill="currentColor" />
+              <circle cx="18" cy="13" r="1" fill="currentColor" />
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="app-display text-xl sm:text-2xl font-bold tracking-tight text-iosInk leading-none">
+              PIKA PLAY
+            </h1>
+            <span class="px-2 py-0.5 rounded-full bg-iosBlue/10 text-iosBlue text-[11px] font-bold">
+              放工市集
+            </span>
+          </div>
+          <p class="text-[11px] text-iosSub mt-0.5">收工約埋同事朋友即刻開波</p>
+        </div>
+      </div>
+
+      <button
+        id="openAddModalBtn"
+        type="button"
+        class="btn-spring px-4 py-2 rounded-full bg-iosBlue hover:bg-blue-600 text-white text-xs sm:text-sm font-bold shadow-xs"
+      >
+        + 新增遊戲
+      </button>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-16 space-y-10">
+
+    <!-- TODAY SPOTLIGHT ("今日精選") -->
+    <section aria-label="今日精選" class="space-y-4">
+      <div class="flex items-end justify-between">
+        <div>
+          <p class="text-[11px] font-bold tracking-widest uppercase text-iosCoral">TODAY'S SPOTLIGHT</p>
+          <h2 class="app-display text-2xl sm:text-3xl font-bold text-iosInk">今日精選</h2>
+        </div>
+        <span class="text-xs text-iosSub hidden sm:inline">點擊卡片睇遊戲畫面，或者直接按「開啟」</span>
+      </div>
+
+      <div id="spotlightGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+    </section>
+
+    <!-- ALL GAMES SHELF ("全部遊戲") -->
+    <section aria-label="全部遊戲" class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <h2 class="app-display text-2xl sm:text-3xl font-bold text-iosInk">全部遊戲</h2>
+          <span id="gameCountBadge" class="px-2.5 py-0.5 rounded-full bg-black/[0.06] text-iosInk text-xs font-bold">
+            4 款
+          </span>
+        </div>
+
+        <!-- Clean Category Pills -->
+        <div id="categoryFilterBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+      </div>
+
+      <!-- Visual Game Cards with Squircle Icon + Mini Screenshot Strip -->
+      <div id="gamesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+    </section>
+
+  </main>
+
+  <!-- Minimal Clean Footer -->
+  <footer class="border-t border-black/[0.06] bg-white/70 py-5">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-iosSub">
+      <span class="font-bold text-iosInk">PIKA PLAY · 放工遊戲市集</span>
+      <span>一頁集合多款茶水間與辦公室派對小遊戲</span>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div
+    id="toastEl"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-200"
+  >
+    <div class="px-4 py-2.5 rounded-full bg-iosInk text-white text-xs sm:text-sm font-bold shadow-xl flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-iosMint"></span>
+      <span id="toastText">已更新</span>
+    </div>
+  </div>
+
+  <!-- APP STORE GAME DETAIL SHEET -->
+  <div
+    id="detailModal"
+    class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-black/55 backdrop-blur-xs"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="detailGameTitle"
+  >
+    <div class="sheet-pop bg-white w-full max-w-3xl rounded-t-[28px] sm:rounded-[28px] shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <!-- Top Drag Handle & Close -->
+      <div class="px-5 pt-3 pb-2.5 bg-white border-b border-black/[0.06] flex items-center justify-between">
+        <span id="detailBadge" class="px-2.5 py-0.5 rounded-full bg-iosBlue/10 text-iosBlue text-xs font-bold">
+          茶水間必玩
+        </span>
+        <button
+          id="closeDetailBtn"
+          type="button"
+          aria-label="關閉遊戲詳情"
+          class="w-8 h-8 rounded-full bg-black/[0.06] hover:bg-black/[0.12] text-iosInk font-bold text-xs flex items-center justify-center transition"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Scrollable Body -->
+      <div class="p-5 sm:p-7 overflow-y-auto space-y-6">
+        <!-- App Store Header: Squircle Icon + Title + Tagline + Primary Launch CTA -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-4 min-w-0">
+            <div id="detailIconHost" class="w-20 h-20 sm:w-24 sm:h-24 squircle overflow-hidden shrink-0"></div>
+            <div class="min-w-0">
+              <h3 id="detailGameTitle" class="app-display text-2xl sm:text-3xl font-bold text-iosInk leading-tight">
+                遊戲名稱
+              </h3>
+              <p id="detailGameTagline" class="text-xs sm:text-sm text-iosSub mt-1">
+                遊戲副標
+              </p>
+              <div class="flex flex-wrap items-center gap-2 mt-2.5">
+                <span id="detailPlayersPill" class="px-2.5 py-0.5 rounded-full bg-[#F5F5F7] text-iosInk text-[11px] font-bold">
+                  3–8 人同樂
+                </span>
+                <span id="detailCategoryPill" class="px-2.5 py-0.5 rounded-full bg-[#F5F5F7] text-iosSub text-[11px] font-bold">
+                  茶水間求生
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Primary Launch Button -->
+          <div id="detailActionHost" class="shrink-0"></div>
+        </div>
+
+        <!-- Preview Mode Switcher + Visual Gallery / Live Frame -->
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="inline-flex p-1 rounded-full bg-[#F5F5F7]">
+              <button
+                id="tabModeShots"
+                type="button"
+                class="px-3.5 py-1 rounded-full bg-white text-iosInk shadow-2xs text-xs font-bold transition"
+              >
+                遊戲畫面預覽
+              </button>
+              <button
+                id="tabModeLive"
+                type="button"
+                class="px-3.5 py-1 rounded-full text-iosSub hover:text-iosInk text-xs font-bold transition"
+              >
+                即時實機畫面
+              </button>
+            </div>
+            <span id="previewHintText" class="text-[11px] text-iosSub">左右滑動 · 點擊圖片可放大</span>
+          </div>
+
+          <!-- Mode A: Horizontal Swipeable Screenshot Gallery -->
+          <div
+            id="detailGalleryTrack"
+            class="flex gap-3.5 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1"
+          ></div>
+
+          <!-- Mode B: Live Scaled Game Frame Preview -->
+          <div
+            id="detailLiveFrameWrap"
+            class="hidden relative w-full aspect-[16/10] rounded-2xl overflow-hidden bg-[#1D1D1F] border border-black/[0.08] shadow-inner"
+          >
+            <div id="detailLiveFallback" class="absolute inset-0"></div>
+            <iframe
+              id="detailLiveIframe"
+              title="遊戲即時預覽畫面"
+              loading="lazy"
+              sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+              class="relative z-10 w-full h-full border-0 bg-transparent"
+            ></iframe>
+            <div class="absolute bottom-3 right-3 z-20 flex items-center gap-2">
+              <a
+                id="detailLiveDirectLink"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-spring px-3.5 py-1.5 rounded-full bg-black/75 hover:bg-black text-white backdrop-blur-md text-xs font-bold shadow-lg"
+              >
+                全螢幕開啟 ↗
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fun Story & How-to-Play Highlights -->
+        <div class="rounded-2xl bg-[#F5F5F7] p-4 sm:p-5 space-y-3.5">
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-iosSub mb-1">遊戲簡介</h4>
+            <p id="detailDescription" class="text-sm text-iosInk leading-relaxed"></p>
+          </div>
+
+          <div class="pt-3 border-t border-black/[0.06]">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-iosSub mb-2">玩法亮點</h4>
+            <ul id="detailBullets" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULLSCREEN SCREENSHOT LIGHTBOX -->
+  <div
+    id="lightboxModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md"
+    role="dialog"
+    aria-modal="true"
+    aria-label="放大預覽遊戲畫面"
+  >
+    <div class="relative w-full max-w-4xl space-y-3">
+      <div class="flex items-center justify-between text-white px-1">
+        <span id="lightboxCaption" class="text-sm font-bold">遊戲畫面</span>
+        <button
+          id="closeLightboxBtn"
+          type="button"
+          class="px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition"
+        >
+          關閉 ✕
+        </button>
+      </div>
+      <div id="lightboxStage" class="w-full aspect-[16/10] rounded-2xl overflow-hidden shadow-2xl bg-[#1D1D1F]"></div>
+    </div>
+  </div>
+
+  <!-- SIMPLE "+ 新增遊戲" MODAL -->
+  <div
+    id="addModal"
+    class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-black/55 backdrop-blur-xs"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="addModalHeading"
+  >
+    <div class="sheet-pop bg-white w-full max-w-lg rounded-t-[28px] sm:rounded-[28px] shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-black/[0.06] flex items-center justify-between">
+        <h3 id="addModalHeading" class="app-display text-xl font-bold text-iosInk">+ 新增遊戲</h3>
+        <button
+          id="closeAddModalBtn"
+          type="button"
+          aria-label="關閉新增遊戲視窗"
+          class="w-8 h-8 rounded-full bg-black/[0.06] hover:bg-black/[0.12] text-iosInk font-bold text-xs flex items-center justify-center"
+        >
+          ✕
+        </button>
+      </div>
+
+      <form id="addGameForm" class="p-5 sm:p-6 overflow-y-auto space-y-4 text-sm">
+        <div>
+          <label for="inputGameTitle" class="block text-xs font-bold text-iosInk mb-1">遊戲名稱 *</label>
+          <input
+            id="inputGameTitle"
+            type="text"
+            required
+            placeholder="例如：《OT 咖啡機大作戰》"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:bg-white focus:border-iosBlue focus:outline-none"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="inputGameTagline" class="block text-xs font-bold text-iosInk mb-1">一句介紹 *</label>
+            <input
+              id="inputGameTagline"
+              type="text"
+              required
+              placeholder="例如：茶水間搶咖啡限時戰"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:bg-white focus:border-iosBlue focus:outline-none"
+            />
+          </div>
+          <div>
+            <label for="inputGameCategory" class="block text-xs font-bold text-iosInk mb-1">遊戲分類</label>
+            <select
+              id="inputGameCategory"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:bg-white focus:border-iosBlue focus:outline-none"
+            >
+              <option value="茶水間求生">茶水間求生</option>
+              <option value="辦公室混戰">辦公室混戰</option>
+              <option value="潛行推理">潛行推理</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="inputGameArt" class="block text-xs font-bold text-iosInk mb-1">封面圖片網址 / GitHub 圖片路徑（可留空）</label>
+          <input
+            id="inputGameArt"
+            type="text"
+            placeholder="https://raw.githubusercontent.com/... 或 pika08300202-web/repo/assets/cover.png"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:bg-white focus:border-iosBlue focus:outline-none text-xs"
+          />
+        </div>
+
+        <div>
+          <label for="inputGamePlayUrl" class="block text-xs font-bold text-iosInk mb-1">遊戲網址 *</label>
+          <input
+            id="inputGamePlayUrl"
+            type="url"
+            required
+            placeholder="https://your-game.vercel.app/"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:bg-white focus:border-iosBlue focus:outline-none text-xs"
+          />
+        </div>
+
+        <div class="flex items-center justify-between pt-3 border-t border-black/[0.06]">
+          <button
+            id="restoreDefaultsBtn"
+            type="button"
+            class="text-xs text-iosSub hover:text-iosCoral underline"
+          >
+            還原預設 4 款遊戲
+          </button>
+
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              id="cancelAddBtn"
+              class="btn-spring px-4 py-2 rounded-full bg-[#F5F5F7] text-iosInk text-xs font-bold"
+            >
+              取消
+            </button>
+            <button
+              type="submit"
+              class="btn-spring px-5 py-2 rounded-full bg-iosBlue text-white text-xs font-bold"
+            >
+              加入市集
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * GAMES_CATALOG
+     * All 4 live Vercel deployments wired up with custom illustrated artwork,
+     * multi-shot screenshot galleries, and interactive live preview support.
+     * =========================================================================
+     */
+    const STORAGE_KEY = 'pika_play_visual_catalog_v3';
+
+    const DEFAULT_GAMES = [
+      {
+        id: 'microwave-boom',
+        title: '茶水間叮飯大爆炸',
+        tagline: '午餐一點鐘排隊叮飯，火候一過全層跳掣！',
+        badge: '今日精選 · 13:05 高峰期',
+        spotlight: true,
+        category: '茶水間求生',
+        players: '1–6 人搶叮',
+        accent: '#FF3B30',
+        secondary: '#FF9500',
+        liveUrl: 'https://microwave-boom.vercel.app/',
+        iconUrl: '',
+        coverUrl: '',
+        description:
+          '中午一點零五分，成層同事捧住隔夜飯盒衝入茶水間。你要一邊睇實微波爐轉盤火花，一邊避開錫紙包裝、原隻雞蛋同隔離組長嘅死亡凝視，趕喺倒數歸零前搶先拎飯！',
+        bullets: [
+          '睇準紅黃綠火力區，千祈唔好放入錫紙飯盒',
+          '倒數最後五秒極限搶門，遲半秒即刻炸機',
+          '一局兩分鐘，食完飯即刻開波最啱數',
+        ],
+        screenshots: [
+          {
+            caption: '微波爐轉盤倒數中 · 千祈唔好放錫紙！',
+            scene: 'microwave-main',
+            imageUrl: '',
+          },
+          {
+            caption: '午餐高峰排長龍 · 搶位排隊叮飯',
+            scene: 'microwave-queue',
+            imageUrl: '',
+          },
+          {
+            caption: '火力爆錶警報 · 煙霧瀰漫茶水間',
+            scene: 'microwave-boom',
+            imageUrl: '',
+          },
+        ],
+      },
+      {
+        id: 'office-pudding',
+        title: '茶水間雪櫃生化危機',
+        tagline: '邊個偷食咗寫住我個名嘅限量焦糖布甸？',
+        badge: '今日精選 · 懸疑推理',
+        spotlight: true,
+        category: '潛行推理',
+        players: '3–8 人查案',
+        accent: '#AF52DE',
+        secondary: '#FF9500',
+        liveUrl: 'https://office-pudding.vercel.app/',
+        iconUrl: '',
+        coverUrl: '',
+        description:
+          '朝早明明貼咗三張便利貼寫住「請勿偷食」，點解下午茶時間雪櫃入面得返隻空膠匙？潛入茶水間雪櫃現場搜集指紋、糖漿腳印同 CCTV 盲點，喺老細巡樓前揪出真兇！',
+        bullets: [
+          '翻查雪櫃貼紙、茶水間垃圾桶同膠匙線索',
+          '互相盤問不在場證據，小心賊喊捉賊',
+          '每局隨機分配偷食真兇，重玩次次唔同',
+        ],
+        screenshots: [
+          {
+            caption: '雪櫃現場搜證 · 邊個撕走咗便利貼？',
+            scene: 'pudding-fridge',
+            imageUrl: '',
+          },
+          {
+            caption: '證物放大鏡 · 追蹤焦糖漿指紋線索',
+            scene: 'pudding-clue',
+            imageUrl: '',
+          },
+          {
+            caption: '全體對質投票 · 邊個嘴角仲有忌廉？',
+            scene: 'pudding-vote',
+            imageUrl: '',
+          },
+        ],
+      },
+      {
+        id: 'office-brawl',
+        title: '六點準時大亂鬥',
+        tagline: '17:59 執定背囊，準時衝出 Lift 口唔准 OT！',
+        badge: '準時收工 · 正式開放',
+        spotlight: false,
+        category: '辦公室混戰',
+        players: '2–8 人混戰',
+        accent: '#007AFF',
+        secondary: '#34C759',
+        liveUrl: 'https://6pm-office-brawl.vercel.app/',
+        iconUrl: '',
+        coverUrl: '',
+        description:
+          '時鐘一跳 18:00，全層同事同步合埋部 Laptop 衝向升降機大堂！沿途要閃避突如其來嘅「Quick Sync」邀請、飛過嚟嘅文件夾同企喺門口派嘢做嘅主管，第一個入 Lift 先算贏！',
+        bullets: [
+          '17:59 倒數起跑，搶佔最接近 Lift 門嘅黃金位',
+          '執起鍵盤、咖啡杯同文件夾阻擋追兵',
+          '避開主管「得閒傾兩句」光環，準時打卡走人',
+        ],
+        screenshots: [
+          {
+            caption: '18:00 準時衝刺 · 升降機大堂大混戰',
+            scene: 'brawl-elevator',
+            imageUrl: '',
+          },
+          {
+            caption: '迴避突發會議 · 閃過主管視線死角',
+            scene: 'brawl-boss',
+            imageUrl: '',
+          },
+          {
+            caption: '成功準時打卡 · 放工衝出寫字樓大堂',
+            scene: 'brawl-win',
+            imageUrl: '',
+          },
+        ],
+      },
+      {
+        id: 'boss-in-the-chat',
+        title: '老細入咗 Group',
+        tagline: '「收到 / 明白 / 辛苦晒」手速反應生死戰！',
+        badge: '社交求生 · 熱門',
+        spotlight: false,
+        category: '潛行推理',
+        players: '3–10 人群組',
+        accent: '#34C759',
+        secondary: '#007AFF',
+        liveUrl: 'https://boss-in-the-chat.vercel.app/',
+        iconUrl: '',
+        coverUrl: '',
+        description:
+          '原本喺度瘋狂吹水講老細壞話嘅公司吹水 Group，突然彈出「Boss 已加入群組」！你要喺 0.5 秒內收回錯頻訊息、狂按「收到老細」貼圖洗版，千祈唔好做最後一個已讀不回嘅人！',
+        bullets: [
+          '老細打字氣泡一出現，即刻撤回敏感訊息',
+          '鬥快按「收到 / 明白 / 辛苦晒」搶佔安全位置',
+          '唔好太快亦唔好包尾，考驗職場求生節奏',
+        ],
+        screenshots: [
+          {
+            caption: '警報！Boss 突然加入員工吹水群組',
+            scene: 'chat-alert',
+            imageUrl: '',
+          },
+          {
+            caption: '極速撤回訊息 · 瘋狂洗版「收到老細」',
+            scene: 'chat-spam',
+            imageUrl: '',
+          },
+          {
+            caption: '已讀不回清算 · 邊個係最後一個覆機？',
+            scene: 'chat-score',
+            imageUrl: '',
+          },
+        ],
+      },
+    ];
+
+    let gamesState = [];
+    let activeCategory = '全部';
+    let currentDetailGame = null;
+    let toastTimer = null;
+
+    // DOM References
+    const spotlightGrid = document.getElementById('spotlightGrid');
+    const gamesGrid = document.getElementById('gamesGrid');
+    const gameCountBadge = document.getElementById('gameCountBadge');
+    const categoryFilterBar = document.getElementById('categoryFilterBar');
+
+    const detailModal = document.getElementById('detailModal');
+    const closeDetailBtn = document.getElementById('closeDetailBtn');
+    const detailBadge = document.getElementById('detailBadge');
+    const detailIconHost = document.getElementById('detailIconHost');
+    const detailGameTitle = document.getElementById('detailGameTitle');
+    const detailGameTagline = document.getElementById('detailGameTagline');
+    const detailPlayersPill = document.getElementById('detailPlayersPill');
+    const detailCategoryPill = document.getElementById('detailCategoryPill');
+    const detailActionHost = document.getElementById('detailActionHost');
+    const detailGalleryTrack = document.getElementById('detailGalleryTrack');
+    const detailDescription = document.getElementById('detailDescription');
+    const detailBullets = document.getElementById('detailBullets');
+
+    const tabModeShots = document.getElementById('tabModeShots');
+    const tabModeLive = document.getElementById('tabModeLive');
+    const previewHintText = document.getElementById('previewHintText');
+    const detailLiveFrameWrap = document.getElementById('detailLiveFrameWrap');
+    const detailLiveFallback = document.getElementById('detailLiveFallback');
+    const detailLiveIframe = document.getElementById('detailLiveIframe');
+    const detailLiveDirectLink = document.getElementById('detailLiveDirectLink');
+
+    const lightboxModal = document.getElementById('lightboxModal');
+    const lightboxCaption = document.getElementById('lightboxCaption');
+    const lightboxStage = document.getElementById('lightboxStage');
+    const closeLightboxBtn = document.getElementById('closeLightboxBtn');
+
+    const addModal = document.getElementById('addModal');
+    const openAddModalBtn = document.getElementById('openAddModalBtn');
+    const closeAddModalBtn = document.getElementById('closeAddModalBtn');
+    const cancelAddBtn = document.getElementById('cancelAddBtn');
+    const addGameForm = document.getElementById('addGameForm');
+    const restoreDefaultsBtn = document.getElementById('restoreDefaultsBtn');
+
+    const toastEl = document.getElementById('toastEl');
+    const toastText = document.getElementById('toastText');
+
+    /**
+     * Escapes HTML strings to prevent XSS when injecting text
+     */
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /**
+     * Shows a subtle floating pill toast
+     */
+    function showToast(message) {
+      if (!toastEl || !toastText) return;
+      toastText.textContent = message;
+      toastEl.classList.remove('opacity-0', 'translate-y-3');
+      toastEl.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add('opacity-0', 'translate-y-3');
+        toastEl.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    /**
+     * Resolves optional GitHub shorthand paths or direct image URLs
+     */
+    function resolveArtworkUrl(rawPath) {
+      const cleaned = (rawPath || '').trim();
+      if (!cleaned) return '';
+      if (/^https?:\/\//i.test(cleaned)) return cleaned;
+      const parts = cleaned.replace(/^\/+/, '').split('/');
+      if (parts.length >= 3) {
+        const owner = parts[0];
+        const repo = parts[1];
+        const filePath = parts.slice(2).join('/');
+        return `https://raw.githubusercontent.com/${owner}/${repo}/main/${filePath}`;
+      }
+      return cleaned;
+    }
+
+    /**
+     * Loads catalog from localStorage with safe fallback to DEFAULT_GAMES
+     */
+    function loadCatalog() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return parsed;
+          }
+        }
+      } catch (err) {
+        console.warn('Could not read saved catalog, using defaults.', err);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_GAMES));
+    }
+
+    function saveCatalog() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(gamesState));
+      } catch (err) {
+        console.warn('Could not save catalog to localStorage.', err);
+      }
+    }
+
+    /**
+     * Renders bespoke squircle App Icon SVG artwork per game
+     */
+    function renderSquircleArtSvg(game) {
+      const a = game.accent || '#007AFF';
+      const b = game.secondary || '#FF9500';
+      const id = game.id || '';
+
+      if (id === 'microwave-boom') {
+        return `
+          <svg viewBox="0 0 120 120" class="w-full h-full block">
+            <defs>
+              <linearGradient id="g-mw" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FF5E3A" />
+                <stop offset="100%" stop-color="#FF2A68" />
+              </linearGradient>
+            </defs>
+            <rect width="120" height="120" fill="url(#g-mw)" />
+            <circle cx="94" cy="24" r="24" fill="#FFD60A" opacity="0.28" />
+            <rect x="20" y="34" width="80" height="54" rx="12" fill="#FFFDF9" />
+            <rect x="27" y="42" width="46" height="38" rx="7" fill="#2C2C2E" />
+            <rect x="31" y="46" width="38" height="30" rx="5" fill="#FF9F0A" opacity="0.92" />
+            <ellipse cx="50" cy="67" rx="14" ry="5" fill="#FFF" />
+            <path d="M40 64 Q50 54 60 64" fill="#FF453A" />
+            <circle cx="86" cy="50" r="5" fill="#FF3B30" />
+            <circle cx="86" cy="64" r="5" fill="#34C759" />
+            <rect x="81" y="73" width="10" height="6" rx="3" fill="#D1D1D6" />
+            <path d="M50 18 L53 26 L61 24 L56 31 L63 36 L54 37 L53 45 L48 38 L40 42 L43 34 L36 30 L45 27 Z" fill="#FFD60A" />
+          </svg>
+        `;
+      }
+
+      if (id === 'office-pudding') {
+        return `
+          <svg viewBox="0 0 120 120" class="w-full h-full block">
+            <defs>
+              <linearGradient id="g-pd" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#BF5AF2" />
+                <stop offset="100%" stop-color="#5E5CE6" />
+              </linearGradient>
+            </defs>
+            <rect width="120" height="120" fill="url(#g-pd)" />
+            <circle cx="30" cy="28" r="26" fill="#FFFFFF" opacity="0.14" />
+            <ellipse cx="60" cy="92" rx="36" ry="9" fill="#FFFFFF" opacity="0.92" />
+            <path d="M35 88 L43 48 C44 43 76 43 77 48 L85 88 Z" fill="#FFD60A" />
+            <path d="M42 50 C43 43 77 43 78 50 C78 55 71 57 67 54 C63 51 57 58 52 54 C47 50 42 55 42 50 Z" fill="#6E3B1E" />
+            <circle cx="53" cy="68" r="2.8" fill="#1D1D1F" />
+            <circle cx="67" cy="68" r="2.8" fill="#1D1D1F" />
+            <path d="M56 75 Q60 79 64 75" stroke="#1D1D1F" stroke-width="2.5" fill="none" stroke-linecap="round" />
+            <circle cx="85" cy="34" r="14" fill="#FFFFFF" opacity="0.25" stroke="#FFFFFF" stroke-width="3.5" />
+            <line x1="95" y1="44" x2="105" y2="54" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" />
+          </svg>
+        `;
+      }
+
+      if (id === 'office-brawl') {
+        return `
+          <svg viewBox="0 0 120 120" class="w-full h-full block">
+            <defs>
+              <linearGradient id="g-br" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#0A84FF" />
+                <stop offset="100%" stop-color="#30D158" />
+              </linearGradient>
+            </defs>
+            <rect width="120" height="120" fill="url(#g-br)" />
+            <rect x="26" y="20" width="68" height="20" rx="6" fill="#1D1D1F" />
+            <text x="60" y="34" text-anchor="middle" fill="#30D158" font-family="monospace" font-weight="bold" font-size="13">18:00</text>
+            <rect x="26" y="46" width="32" height="54" rx="5" fill="#E5E5EA" />
+            <rect x="62" y="46" width="32" height="54" rx="5" fill="#E5E5EA" />
+            <circle cx="60" cy="66" r="11" fill="#FFD60A" />
+            <rect x="47" y="78" width="26" height="22" rx="8" fill="#FF3B30" />
+            <path d="M22 72 L38 66 L33 78 Z" fill="#FFFFFF" opacity="0.85" />
+            <path d="M98 72 L82 66 L87 78 Z" fill="#FFFFFF" opacity="0.85" />
+          </svg>
+        `;
+      }
+
+      if (id === 'boss-in-the-chat') {
+        return `
+          <svg viewBox="0 0 120 120" class="w-full h-full block">
+            <defs>
+              <linearGradient id="g-ch" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#34C759" />
+                <stop offset="100%" stop-color="#007AFF" />
+              </linearGradient>
+            </defs>
+            <rect width="120" height="120" fill="url(#g-ch)" />
+            <rect x="20" y="24" width="64" height="32" rx="14" fill="#FFFFFF" />
+            <polygon points="30,56 42,56 26,66" fill="#FFFFFF" />
+            <text x="52" y="44" text-anchor="middle" fill="#1D1D1F" font-weight="900" font-size="13">收到老細!</text>
+            <rect x="36" y="64" width="64" height="30" rx="14" fill="#1D1D1F" />
+            <circle cx="56" cy="79" r="3.2" fill="#FF3B30" />
+            <circle cx="68" cy="79" r="3.2" fill="#FF9500" />
+            <circle cx="80" cy="79" r="3.2" fill="#34C759" />
+            <circle cx="94" cy="28" r="13" fill="#FF3B30" />
+            <text x="94" y="33" text-anchor="middle" fill="#FFFFFF" font-weight="900" font-size="15">!</text>
+          </svg>
+        `;
+      }
+
+      // Generic custom game icon
+      return `
+        <svg viewBox="0 0 120 120" class="w-full h-full block">
+          <defs>
+            <linearGradient id="g-${esc(id)}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${esc(a)}" />
+              <stop offset="100%" stop-color="${esc(b)}" />
+            </linearGradient>
+          </defs>
+          <rect width="120" height="120" fill="url(#g-${esc(id)})" />
+          <circle cx="92" cy="28" r="24" fill="#FFFFFF" opacity="0.18" />
+          <rect x="26" y="38" width="68" height="44" rx="16" fill="#FFFFFF" />
+          <path d="M44 60h12M50 54v12" stroke="#1D1D1F" stroke-width="4.5" stroke-linecap="round" />
+          <circle cx="72" cy="56" r="3.5" fill="${esc(a)}" />
+          <circle cx="80" cy="64" r="3.5" fill="${esc(b)}" />
+        </svg>
+      `;
+    }
+
+    /**
+     * Renders rich 16:10 illustrated scene artwork for screenshot galleries & cards
+     */
+    function renderSceneArtSvg(scene, game) {
+      const a = game.accent || '#007AFF';
+      const b = game.secondary || '#FF9500';
+
+      const scenes = {
+        'microwave-main': `
+          <svg viewBox="0 0 480 300" class="w-full h-full block">
+            <rect width="480" height="300" fill="#1F1D2B" />
+            <rect x="0" y="215" width="480" height="85" fill="#2E2B3F" />
+            <rect x="95" y="45" width="290" height="175" rx="22" fill="#F8F9FA" />
+            <rect x="115" y="65" width="175" height="135" rx="14" fill="#18181B" />
+            <rect x="125" y="75" width="155" height="115" rx="10" fill="#FF9500" opacity="0.9" />
+            <ellipse cx="202" cy="162" rx="48" ry="12" fill="#FFFFFF" />
+            <path d="M168 158 Q202 120 236 158" fill="#FF3B30" />
+            <rect x="308" y="68" width="58" height="32" rx="8" fill="#111827" />
+            <text x="337" y="90" text-anchor="middle" fill="#FF3B30" font-family="monospace" font-weight="bold" font-size="18">00:03</text>
+            <circle cx="337" cy="132" r="16" fill="#FF3B30" />
+            <circle cx="337" cy="175" r="14" fill="#34C759" />
+            <text x="240" y="266" text-anchor="middle" fill="#FFD60A" font-weight="900" font-size="18">WARNING · 禁止放入錫紙飯盒</text>
+          </svg>
+        `,
+        'microwave-queue': `
+          <svg viewBox="0 0 480 300" class="w-full h-full block">
+            <rect width="480" height="300" fill="#262238" />
+            <rect x="0" y="225" width="480" height="75" fill="#36314D" />
+            <rect x="45" y="95" width="120" height="130" rx="14" fill="#E5E5EA" />
+            <rect x="60" y="112" width="65" height="55" rx="8" fill="#FF9F0A" />
+            <g transform="translate(205, 110)">
+              <circle cx="24" cy="24" r="18" fill="#FFD60A" />
+              <rect x="4" y="46" width="40" height="68" rx="14" fill="#007AFF" />
+              <rect x="-8" y="65" width="32" height="16" rx="5" fill="#FFFFFF" />
+            </g>
+            <g transform="translate(285, 118)">
+              <circle cx="24" cy="24" r="18" fill="#FF9F0A" />
+              <rect x="4" y="46" width="40" height="60" rx="14" fill="#FF3B30" />
+              <rect x="-8" y="60" width="32" height="16" rx="5" fill="#FFFFFF" />
+            </g>
+            <g transform="translate(365, 122)">
+              <circle cx="24" cy="24" r="18" fill="#34C759" />
+              <rect x="4" y="46" width="40" height="56" rx="14" fill="#AF52DE" />
+            </g>
+            <text x="240" y="54" text-anchor="middle" fill="#FFFFFF" font-weight="900" font-size="20">13:05 茶水間排隊爭奪戰</text>
+          </svg>
+        `,
+        'microwave-boom': `
+          <svg viewBox="0 0 480 300" class="w-full h-full block">
+            <rect width="480" height="300" fill="#3A0CA3" />
+            <circle cx="240" cy="150" r="120" fill="#FF3B30" opacity="0.35" />
+            <polygon points="240,24 275,95 355,72 312,140 385,185 302,198 318,275 245,222 185,280 192,202 108,210 165,148 112,85 195,98" fill="#FFD60A" />
+            <polygon points="240,56 266,108 324,94 292,142 342,175 282,184 292,238 242,202 198,242 204,186 144,192 184,148 148,102 208,112" fill="#FF3B30" />
+            <text x="240" y="158" text-anchor="middle" fill="#FFFFFF" font-weight="900" font-size="34">BOOM!! 跳掣啦</text>
+          </svg>
+        `,
+        'pudding-fridge': `
+          <svg viewBox="0 0 480 300" class="w-full h-full block">
+            <rect width="480" height="300" fill="#1E1B4B" />
+            <rect x="135" y="24" width="210" height="252" rx="22" fill="#E0E7FF" />
+            <line x1="135" y1="115" x2="345" y2="115" stroke="#94A3B8" stroke-width="4" />
+            <rect x="312" y="55" width="10" height="42" rx="5" fill="#64748B" />
+            <rect x="312" y="138" width="10" height="58" rx="5" fill="#64748B" />
+            <rect x="165" y="140" width="76" height="54" rx="6" fill="#FEF08A" transform="rotate(-6 165 140)" />
+            <text x="202" y="166" text-anchor="middle" fill="#1E293B" font-weight="900" font-size="13" transform="rotate(-6 202 166)">邊個食咗</text>
+            <text x="202" y="184" text-anchor="middle" fill="#DC2626" font-weight="900" font-size="13" transform="rotate(-6 202 184)">我個布甸?!</text>
+          </svg>
+        `,
+        'pudding-clue': `
+          <svg viewBox="0 0 480 300" class="w-full h-full block">
+            <rect width="480" height="300" fill="#2E1065" />
+            <ellipse cx="240" cy="218" rx="115" ry="24" fill="#FFFFFF" />
+            <path d="M185 208 L202 135 L278 135 L295 208 Z" fill="#FDE047" opacity="0.3" stroke="#FDE047" stroke-width="3" stroke-dasharray="8 6" />
+            <circle cx="240" cy="145" r="78" fill="#FFFFFF" opacity="0.14" stroke="#38BDF8" stroke-width="8" />
+            <line x1="296" y1="201" x2="352" y2="257" stroke="#38BDF8" stroke-width="14" stroke-linecap="round" />
+            <text x="240" y="48" text-anchor="middle" fill="#FDE047" font-weight="900" font-size="20">發現殘留焦糖漿與膠匙！</text>
+          </svg>
+        `,
+        'pudding-vote': `
+          <svg viewBox="0 0 480 300" class="w-full h-full block">
+            <rect width="480" height="300" fill="#171717" />
+            <g transform="translate(80, 95)">
+              <circle cx="40" cy="36" r="28" fill="#FBBF24" />
+              <rect x="8" y="72" width="64" height="86" rx="18" fill="#3B82F6" />
+              <text x="40" y="182" text-anchor="middle" fill="#FFFFFF" font-weight="bold" font-size="14">設計部阿明</text>
+            </g>
+            <g transform="translate(200, 82)">
+              <circle cx="40" cy="36" r="30" fill="#F87171" />
+              <rect x="6" y="74" width="68" height="94" rx="18" fill="#EF4444" />
+              <text x="40" y="192" text-anchor="middle" fill="#FDE047" font-weight="900" font-size="15">嫌疑人 82%</text>
+            </g>
+            <g transform="translate(320, 95)">
+              <circle cx="40" cy="36" r="28" fill="#34D399" />
+              <rect x="8" y="72" width="64" height="86" rx="18" fill="#8B5CF6" />
+              <text x="40" y="182" text-anchor="middle" fill="#FFFFFF" font-weight="bold" font-size="14">會計部 Mandy</text>
+            </g>
+            <text x="240" y="46" text-anchor="middle" fill="#FFFFFF" font-weight="900" font-size="20">茶水間緊急公審投票</text>
+          </svg>
+        `,
+        'brawl-elevator': `
+          <svg viewBox="0 0 480 300" class="w-full h-full block">
+            <rect width="480" height="300" fill="#0F172A" />
+            <rect x="135" y="34" width="210" height="34" rx="8" fill="#1E293B" stroke="#38BDF8" stroke-width="2" />
+            <text x="240" y="57" text-anchor="middle" fill="#4ADE80" font-family="monospace" font-weight="bold" font-size="20">18:00:00 · LIFT DOOR</text>
+            <rect x="135" y="78" width="102" height="190" rx="8" fill="#CBD5E1" />
+            <rect x="243" y="78" width="102" height="190" rx="8" fill="#CBD5E1" />
+            <circle cx="195" cy="185" r="20" fill="#FACC15" />
+            <rect x="172" y="210" width="46" height="58" rx="14" fill="#007AFF" />
+            <circle cx="285" cy="192" r="20" fill="#FB923C" />
+            <rect x="262" y="216" width="46" height="52" rx="14" fill="#FF3B30" />
+          </svg>
+        `,
+        'brawl-boss': `
+          <svg viewBox="0 0 480 300" class="w-full h-full block">
+            <rect width="480" height="300" fill="#1E293B" />
+            <polygon points="340,130 110,60 110,240" fill="#EF4444" opacity="0.28" />
+            <circle cx="365" cy="115" r="26" fill="#F87171" />
+            <rect x="335" y="148" width="60" height="96" rx="18" fill="#111827" />
+            <rect x="220" y="46" width="215" height="44" rx="14" fill="#FFFFFF" />
+            <text x="327" y="73" text-anchor="middle" fill="#DC2626" font-weight="900" font-size="16">「得閒入嚟傾兩句？」</text>
+            <circle cx="120" cy="185" r="20" fill="#38BDF8" />
+            <rect x="96" y="210" width="48" height="54" rx="14" fill="#22C55E" />
+          </svg>
+        `,
+        'brawl-win': `
+          <svg viewBox="0 0 480 300" class="w-full h-full block">
+            <rect width="480" height="300" fill="#065F46" />
+            <circle cx="240" cy="145" r="110" fill="#34D399" opacity="0.25" />
+            <rect x="115" y="88" width="250" height="118" rx="24" fill="#FFFFFF" />
+            <text x="240" y="142" text-anchor="middle" fill="#059669" font-weight="900" font-size="30">準時 18:01 打卡</text>
+            <text x="240" y="178" text-anchor="middle" fill="#374151" font-weight="bold" font-size="16">成功逃離 OT 結界！</text>
+          </svg>
+        `,
+        'chat-alert': `
+          <svg viewBox="0 0 480 300" class="w-full h-full block">
+            <rect width="480" height="300" fill="#111827" />
+            <rect x="85" y="26" width="310" height="248" rx="24" fill="#F3F4F6" />
+            <rect x="85" y="26" width="310" height="46" rx="24" fill="#075E54" />
+            <text x="240" y="54" text-anchor="middle" fill="#FFFFFF" font-weight="bold" font-size="15">無老細吹水群 (12)</text>
+            <rect x="108" y="88" width="185" height="36" rx="12" fill="#FFFFFF" />
+            <text x="200" y="111" text-anchor="middle" fill="#1F2937" font-size="13">老細今日個頭好似掃把...</text>
+            <rect x="120" y="142" width="240" height="34" rx="17" fill="#FEE2E2" stroke="#EF4444" stroke-width="2" />
+            <text x="240" y="164" text-anchor="middle" fill="#DC2626" font-weight="900" font-size="14">⚠ Boss 已加入群組</text>
+            <rect x="185" y="196" width="185" height="42" rx="14" fill="#DCF8C6" />
+            <text x="277" y="222" text-anchor="middle" fill="#065F46" font-weight="900" font-size="15">收到老細！明白！</text>
+          </svg>
+        `,
+        'chat-spam': `
+          <svg viewBox="0 0 480 300" class="w-full h-full block">
+            <rect width="480" height="300" fill="#064E3B" />
+            <rect x="65" y="42" width="190" height="48" rx="18" fill="#FFFFFF" />
+            <text x="160" y="72" text-anchor="middle" fill="#111827" font-weight="900" font-size="18">收到老細 👍👍</text>
+            <rect x="225" y="106" width="190" height="48" rx="18" fill="#DCF8C6" />
+            <text x="320" y="136" text-anchor="middle" fill="#065F46" font-weight="900" font-size="18">明白！即刻跟進</text>
+            <rect x="95" y="170" width="210" height="48" rx="18" fill="#FFFFFF" />
+            <text x="200" y="200" text-anchor="middle" fill="#111827" font-weight="900" font-size="18">辛苦晒老細 🙏</text>
+            <text x="240" y="264" text-anchor="middle" fill="#A7F3D0" font-weight="bold" font-size="16">0.3 秒極速洗版保命成功</text>
+          </svg>
+        `,
+        'chat-score': `
+          <svg viewBox="0 0 480 300" class="w-full h-full block">
+            <rect width="480" height="300" fill="#1E1B4B" />
+            <rect x="90" y="48" width="300" height="204" rx="22" fill="#FFFFFF" />
+            <text x="240" y="92" text-anchor="middle" fill="#111827" font-weight="900" font-size="22">職場求生反應榜</text>
+            <text x="240" y="136" text-anchor="middle" fill="#059669" font-weight="bold" font-size="16">1st · 市場部 Jason (0.24s)</text>
+            <text x="240" y="172" text-anchor="middle" fill="#2563EB" font-weight="bold" font-size="16">2nd · IT 部 Kevin (0.41s)</text>
+            <text x="240" y="212" text-anchor="middle" fill="#DC2626" font-weight="900" font-size="16">包尾 · 已讀不回被點名!</text>
+          </svg>
+        `,
+      };
+
+      if (scenes[scene]) {
+        return scenes[scene];
+      }
+
+      // Generic custom game scene
+      return `
+        <svg viewBox="0 0 480 300" class="w-full h-full block">
+          <defs>
+            <linearGradient id="sc-${esc(game.id)}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${esc(a)}" />
+              <stop offset="100%" stop-color="${esc(b)}" />
+            </linearGradient>
+          </defs>
+          <rect width="480" height="300" fill="url(#sc-${esc(game.id)})" />
+          <circle cx="390" cy="65" r="70" fill="#FFFFFF" opacity="0.16" />
+          <rect x="85" y="68" width="310" height="164" rx="24" fill="#1D1D1F" opacity="0.88" />
+          <text x="240" y="145" text-anchor="middle" fill="#FFFFFF" font-weight="900" font-size="24">${esc(game.title)}</text>
+          <text x="240" y="182" text-anchor="middle" fill="#E5E5EA" font-weight="bold" font-size="14">${esc(game.tagline)}</text>
+        </svg>
+      `;
+    }
+
+    /**
+     * Mounts either a resolved remote artwork URL (with SVG fallback) or inline SVG
+     */
+    function mountArtwork(hostEl, rawUrl, fallbackSvgHtml, altText) {
+      if (!hostEl) return;
+      const url = resolveArtworkUrl(rawUrl);
+      if (!url) {
+        hostEl.innerHTML = fallbackSvgHtml;
+        return;
+      }
+
+      hostEl.innerHTML = '';
+      const img = document.createElement('img');
+      img.src = url;
+      img.alt = altText || '';
+      img.className = 'w-full h-full object-cover block';
+      img.onerror = () => {
+        hostEl.innerHTML = fallbackSvgHtml;
+      };
+      hostEl.appendChild(img);
+    }
+
+    /**
+     * Renders Today's Spotlight Hero Cards into #spotlightGrid
+     */
+    function renderSpotlight() {
+      if (!spotlightGrid) return;
+      const featured = gamesState.filter((g) => g.spotlight);
+      const list = featured.length > 0 ? featured : gamesState.slice(0, 2);
+
+      spotlightGrid.innerHTML = '';
+
+      list.forEach((game) => {
+        const isPlayable = Boolean(game.liveUrl && game.liveUrl.trim());
+        const leadShot = (game.screenshots && game.screenshots[0]) || { scene: 'default', imageUrl: '' };
+
+        const card = document.createElement('article');
+        card.className =
+          'store-card group relative rounded-[26px] bg-white overflow-hidden border border-black/[0.06] shadow-sm cursor-pointer flex flex-col';
+
+        card.innerHTML = `
+          <!-- Illustrated Cover Banner -->
+          <div class="relative aspect-[16/9] w-full overflow-hidden bg-iosInk">
+            <div data-spot-cover class="w-full h-full transition-transform duration-500 group-hover:scale-[1.03]"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent"></div>
+            <div class="absolute top-3.5 left-3.5">
+              <span class="px-3 py-1 rounded-full bg-black/55 backdrop-blur-md text-white text-[11px] font-bold tracking-wide">
+                ${esc(game.badge || '今日精選')}
+              </span>
+            </div>
+            <div class="absolute bottom-3.5 left-4 right-4 flex items-center justify-between gap-2 text-white">
+              <span class="text-xs font-bold opacity-90">${esc(game.players || '多人同樂')}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-md text-[11px] font-bold">
+                ${esc(game.category)}
+              </span>
+            </div>
+          </div>
+
+          <!-- App Store Bottom Dock -->
+          <div class="p-4 sm:p-5 flex items-center justify-between gap-3.5 bg-white">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div data-spot-icon class="w-14 h-14 sm:w-16 sm:h-16 squircle-sm overflow-hidden shrink-0"></div>
+              <div class="min-w-0">
+                <h3 class="app-display text-lg sm:text-xl font-bold text-iosInk truncate">
+                  ${esc(game.title)}
+                </h3>
+                <p class="text-xs text-iosSub line-clamp-2 mt-0.5">
+                  ${esc(game.tagline)}
+                </p>
+              </div>
+            </div>
+
+            <div class="shrink-0">
+              ${
+                isPlayable
+                  ? `<a
+                      href="${esc(game.liveUrl)}"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-spot-open="true"
+                      class="btn-spring inline-flex items-center justify-center px-5 py-2 rounded-full bg-iosBlue hover:bg-blue-600 text-white text-xs sm:text-sm font-black shadow-xs"
+                    >
+                      開啟
+                    </a>`
+                  : `<span class="inline-flex items-center justify-center px-3.5 py-1.5 rounded-full bg-[#F5F5F7] text-iosSub text-xs font-bold">
+                      準備中
+                    </span>`
+              }
+            </div>
+          </div>
+        `;
+
+        card.addEventListener('click', () => openDetailSheet(game.id));
+        const openLink = card.querySelector('[data-spot-open="true"]');
+        if (openLink) {
+          openLink.addEventListener('click', (e) => e.stopPropagation());
+        }
+
+        mountArtwork(
+          card.querySelector('[data-spot-cover]'),
+          game.coverUrl || leadShot.imageUrl,
+          renderSceneArtSvg(leadShot.scene, game),
+          game.title
+        );
+
+        mountArtwork(
+          card.querySelector('[data-spot-icon]'),
+          game.iconUrl,
+          renderSquircleArtSvg(game),
+          `${game.title} 圖示`
+        );
+
+        spotlightGrid.appendChild(card);
+      });
+    }
+
+    /**
+     * Renders Category Filter Pills
+     */
+    function renderCategoryFilters() {
+      if (!categoryFilterBar) return;
+      const categories = ['全部', ...new Set(gamesState.map((g) => g.category).filter(Boolean))];
+      categoryFilterBar.innerHTML = '';
+
+      categories.forEach((cat) => {
+        const isActive = cat === activeCategory;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = cat;
+        btn.className = isActive
+          ? 'px-3.5 py-1.5 rounded-full bg-iosInk text-white text-xs font-bold shrink-0 transition'
+          : 'px-3.5 py-1.5 rounded-full bg-white hover:bg-black/[0.05] text-iosSub hover:text-iosInk text-xs font-bold shrink-0 border border-black/[0.05] transition';
+
+        btn.addEventListener('click', () => {
+          activeCategory = cat;
+          renderCategoryFilters();
+          renderGamesShelf();
+        });
+
+        categoryFilterBar.appendChild(btn);
+      });
+    }
+
+    /**
+     * Renders All Games Cards with Squircle App Icon + 3-Thumbnail Preview Strip into #gamesGrid
+     */
+    function renderGamesShelf() {
+      if (!gamesGrid) return;
+
+      const filtered =
+        activeCategory === '全部'
+          ? gamesState
+          : gamesState.filter((g) => g.category === activeCategory);
+
+      if (gameCountBadge) {
+        gameCountBadge.textContent = `${filtered.length} 款`;
+      }
+
+      gamesGrid.innerHTML = '';
+
+      filtered.forEach((game) => {
+        const isPlayable = Boolean(game.liveUrl && game.liveUrl.trim());
+        const shots =
+          Array.isArray(game.screenshots) && game.screenshots.length > 0
+            ? game.screenshots.slice(0, 3)
+            : [
+                { scene: 'default', caption: game.title, imageUrl: '' },
+                { scene: 'default', caption: game.tagline, imageUrl: '' },
+                { scene: 'default', caption: game.category, imageUrl: '' },
+              ];
+
+        const card = document.createElement('article');
+        card.className =
+          'store-card rounded-[24px] bg-white p-4 sm:p-5 border border-black/[0.06] shadow-xs cursor-pointer flex flex-col justify-between gap-4';
+
+        card.innerHTML = `
+          <!-- App Store Top Row: Squircle Icon + Metadata + Open Pill -->
+          <div class="flex items-center justify-between gap-3.5">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div data-shelf-icon class="w-16 h-16 sm:w-[72px] sm:h-[72px] squircle-sm overflow-hidden shrink-0"></div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 mb-0.5">
+                  <span class="text-[11px] font-bold text-iosBlue">${esc(game.category)}</span>
+                  <span class="text-iosSub text-[10px]">•</span>
+                  <span class="text-[11px] text-iosSub">${esc(game.players || '多人同樂')}</span>
+                </div>
+                <h3 class="app-display text-lg sm:text-xl font-bold text-iosInk truncate">
+                  ${esc(game.title)}
+                </h3>
+                <p class="text-xs text-iosSub line-clamp-2 mt-0.5">
+                  ${esc(game.tagline)}
+                </p>
+              </div>
+            </div>
+
+            <div class="shrink-0">
+              ${
+                isPlayable
+                  ? `<a
+                      href="${esc(game.liveUrl)}"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-shelf-open="true"
+                      class="btn-spring inline-flex items-center justify-center px-5 py-2 rounded-full bg-[#F5F5F7] hover:bg-iosBlue text-iosBlue hover:text-white text-xs sm:text-sm font-black transition"
+                    >
+                      開啟
+                    </a>`
+                  : `<span class="inline-flex items-center justify-center px-3 py-1.5 rounded-full bg-[#F5F5F7] text-iosSub text-[11px] font-bold">
+                      準備上架中
+                    </span>`
+              }
+            </div>
+          </div>
+
+          <!-- 3-Thumb Mini Screenshot Preview Strip -->
+          <div class="grid grid-cols-3 gap-2">
+            ${shots
+              .map(
+                (_, idx) => `
+              <div data-mini-shot="${idx}" class="aspect-[16/10] rounded-xl overflow-hidden bg-iosInk border border-black/[0.05]"></div>
+            `
+              )
+              .join('')}
+          </div>
+        `;
+
+        card.addEventListener('click', () => openDetailSheet(game.id));
+        const directLink = card.querySelector('[data-shelf-open="true"]');
+        if (directLink) {
+          directLink.addEventListener('click', (e) => e.stopPropagation());
+        }
+
+        mountArtwork(
+          card.querySelector('[data-shelf-icon]'),
+          game.iconUrl,
+          renderSquircleArtSvg(game),
+          `${game.title} 圖示`
+        );
+
+        shots.forEach((shot, idx) => {
+          const slot = card.querySelector(`[data-mini-shot="${idx}"]`);
+          if (slot) {
+            mountArtwork(
+              slot,
+              shot.imageUrl,
+              renderSceneArtSvg(shot.scene, game),
+              shot.caption || game.title
+            );
+          }
+        });
+
+        gamesGrid.appendChild(card);
+      });
+    }
+
+    /**
+     * Toggles between Screenshot Gallery and Live Scaled Frame Preview in Detail Modal
+     */
+    function setPreviewMode(mode) {
+      if (!currentDetailGame) return;
+      const isLive = mode === 'live';
+
+      if (isLive) {
+        tabModeLive.className = 'px-3.5 py-1 rounded-full bg-white text-iosInk shadow-2xs text-xs font-bold transition';
+        tabModeShots.className = 'px-3.5 py-1 rounded-full text-iosSub hover:text-iosInk text-xs font-bold transition';
+        previewHintText.textContent = '即時載入線上遊戲畫面 · 可直接試玩';
+
+        detailGalleryTrack.classList.add('hidden');
+        detailLiveFrameWrap.classList.remove('hidden');
+
+        const leadShot = (currentDetailGame.screenshots && currentDetailGame.screenshots[0]) || { scene: 'default' };
+        detailLiveFallback.innerHTML = renderSceneArtSvg(leadShot.scene, currentDetailGame);
+        detailLiveDirectLink.href = currentDetailGame.liveUrl || '#';
+
+        if (currentDetailGame.liveUrl && detailLiveIframe.src !== currentDetailGame.liveUrl) {
+          detailLiveIframe.src = currentDetailGame.liveUrl;
+        }
+      } else {
+        tabModeShots.className = 'px-3.5 py-1 rounded-full bg-white text-iosInk shadow-2xs text-xs font-bold transition';
+        tabModeLive.className = 'px-3.5 py-1 rounded-full text-iosSub hover:text-iosInk text-xs font-bold transition';
+        previewHintText.textContent = '左右滑動 · 點擊圖片可放大';
+
+        detailLiveFrameWrap.classList.add('hidden');
+        detailGalleryTrack.classList.remove('hidden');
+      }
+    }
+
+    /**
+     * Opens the App Store Detail Modal for a specific game
+     */
+    function openDetailSheet(gameId) {
+      const game = gamesState.find((g) => g.id === gameId);
+      if (!game || !detailModal) return;
+
+      currentDetailGame = game;
+
+      detailBadge.textContent = game.badge || '放工推薦';
+      detailGameTitle.textContent = game.title;
+      detailGameTagline.textContent = game.tagline;
+      detailPlayersPill.textContent = game.players || '多人同樂';
+      detailCategoryPill.textContent = game.category || '派對遊戲';
+      detailDescription.textContent = game.description || game.tagline;
+
+      mountArtwork(
+        detailIconHost,
+        game.iconUrl,
+        renderSquircleArtSvg(game),
+        `${game.title} 圖示`
+      );
+
+      const isPlayable = Boolean(game.liveUrl && game.liveUrl.trim());
+      detailActionHost.innerHTML = isPlayable
+        ? `<a
+            href="${esc(game.liveUrl)}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-spring inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-iosBlue hover:bg-blue-600 text-white text-sm sm:text-base font-black shadow-md"
+          >
+            <span>立即開啟</span>
+            <span>↗</span>
+          </a>`
+        : `<span class="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#F5F5F7] text-iosSub text-xs font-bold">
+            即將推出
+          </span>`;
+
+      // Populate Screenshot Gallery
+      const shots =
+        Array.isArray(game.screenshots) && game.screenshots.length > 0
+          ? game.screenshots
+          : [{ scene: 'default', caption: game.title, imageUrl: '' }];
+
+      detailGalleryTrack.innerHTML = '';
+      shots.forEach((shot) => {
+        const item = document.createElement('div');
+        item.className =
+          'snap-start shrink-0 w-[82%] sm:w-[62%] rounded-2xl overflow-hidden bg-iosInk border border-black/[0.08] shadow-xs cursor-zoom-in group relative';
+
+        item.innerHTML = `
+          <div data-shot-art class="aspect-[16/10] w-full overflow-hidden transition-transform duration-300 group-hover:scale-[1.02]"></div>
+          <div class="px-3.5 py-2 bg-[#1D1D1F] text-white/90 text-xs font-medium flex items-center justify-between gap-2">
+            <span class="truncate">${esc(shot.caption || game.title)}</span>
+            <span class="text-[10px] text-white/60 shrink-0">點擊放大</span>
+          </div>
+        `;
+
+        mountArtwork(
+          item.querySelector('[data-shot-art]'),
+          shot.imageUrl,
+          renderSceneArtSvg(shot.scene, game),
+          shot.caption || game.title
+        );
+
+        item.addEventListener('click', () => openLightbox(shot, game));
+        detailGalleryTrack.appendChild(item);
+      });
+
+      // Populate Gameplay Bullets
+      const bullets = Array.isArray(game.bullets) && game.bullets.length > 0 ? game.bullets : [game.tagline];
+      detailBullets.innerHTML = bullets
+        .map(
+          (b, i) => `
+          <li class="rounded-xl bg-white p-3 border border-black/[0.05] text-xs text-iosInk leading-relaxed flex items-start gap-2">
+            <span class="w-5 h-5 rounded-full bg-iosBlue/10 text-iosBlue font-black text-[11px] flex items-center justify-center shrink-0 mt-0.5">
+              ${i + 1}
+            </span>
+            <span>${esc(b)}</span>
+          </li>
+        `
+        )
+        .join('');
+
+      // Reset to screenshot mode & clear previous iframe src until user switches
+      detailLiveIframe.src = 'about:blank';
+      setPreviewMode('shots');
+
+      detailModal.classList.remove('hidden');
+      detailModal.classList.add('flex');
+    }
+
+    function closeDetailSheet() {
+      if (!detailModal) return;
+      detailModal.classList.add('hidden');
+      detailModal.classList.remove('flex');
+      detailLiveIframe.src = 'about:blank';
+      currentDetailGame = null;
+    }
+
+    /**
+     * Fullscreen Screenshot Lightbox
+     */
+    function openLightbox(shot, game) {
+      if (!lightboxModal) return;
+      lightboxCaption.textContent = `${game.title} · ${shot.caption || '遊戲畫面'}`;
+      mountArtwork(
+        lightboxStage,
+        shot.imageUrl,
+        renderSceneArtSvg(shot.scene, game),
+        shot.caption || game.title
+      );
+      lightboxModal.classList.remove('hidden');
+      lightboxModal.classList.add('flex');
+    }
+
+    function closeLightbox() {
+      if (!lightboxModal) return;
+      lightboxModal.classList.add('hidden');
+      lightboxModal.classList.remove('flex');
+    }
+
+    /**
+     * Add Game Modal Controls
+     */
+    function openAddModal() {
+      if (!addModal) return;
+      addModal.classList.remove('hidden');
+      addModal.classList.add('flex');
+    }
+
+    function closeAddModal() {
+      if (!addModal) return;
+      addModal.classList.add('hidden');
+      addModal.classList.remove('flex');
+    }
+
+    function renderAll() {
+      renderSpotlight();
+      renderCategoryFilters();
+      renderGamesShelf();
+    }
+
+    // Event Listeners
+    tabModeShots.addEventListener('click', () => setPreviewMode('shots'));
+    tabModeLive.addEventListener('click', () => setPreviewMode('live'));
+
+    closeDetailBtn.addEventListener('click', closeDetailSheet);
+    detailModal.addEventListener('click', (e) => {
+      if (e.target === detailModal) closeDetailSheet();
+    });
+
+    closeLightboxBtn.addEventListener('click', closeLightbox);
+    lightboxModal.addEventListener('click', (e) => {
+      if (e.target === lightboxModal) closeLightbox();
+    });
+
+    openAddModalBtn.addEventListener('click', openAddModal);
+    closeAddModalBtn.addEventListener('click', closeAddModal);
+    cancelAddBtn.addEventListener('click', closeAddModal);
+    addModal.addEventListener('click', (e) => {
+      if (e.target === addModal) closeAddModal();
+    });
+
+    addGameForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('inputGameTitle').value.trim();
+      const tagline = document.getElementById('inputGameTagline').value.trim();
+      const category = document.getElementById('inputGameCategory').value;
+      const art = document.getElementById('inputGameArt').value.trim();
+      const liveUrl = document.getElementById('inputGamePlayUrl').value.trim();
+
+      if (!title || !tagline || !liveUrl) return;
+
+      const palette = [
+        ['#FF3B30', '#FF9500'],
+        ['#007AFF', '#34C759'],
+        ['#AF52DE', '#FF2D55'],
+        ['#FF9500', '#34C759'],
+      ];
+      const [accent, secondary] = palette[gamesState.length % palette.length];
+
+      const newGame = {
+        id: 'custom-' + Date.now(),
+        title,
+        tagline,
+        badge: '新上架遊戲',
+        spotlight: false,
+        category,
+        players: '2–8 人同樂',
+        accent,
+        secondary,
+        liveUrl,
+        iconUrl: art,
+        coverUrl: art,
+        description: `${tagline} — 收工約埋朋友一齊開波！`,
+        bullets: [
+          '打開網址即刻開局，唔使下載安裝',
+          '支援手機同電腦瀏覽器一齊玩',
+          '一局幾分鐘，隨時加開下一場',
+        ],
+        screenshots: [
+          { caption: `${title} · 遊戲主畫面`, scene: 'default', imageUrl: art },
+          { caption: `${tagline}`, scene: 'default', imageUrl: art },
+          { caption: '放工一齊開波！', scene: 'default', imageUrl: art },
+        ],
+      };
+
+      gamesState.push(newGame);
+      saveCatalog();
+      activeCategory = '全部';
+      renderAll();
+      addGameForm.reset();
+      closeAddModal();
+      showToast(`已加入「${title}」`);
+    });
+
+    restoreDefaultsBtn.addEventListener('click', () => {
+      gamesState = JSON.parse(JSON.stringify(DEFAULT_GAMES));
+      saveCatalog();
+      activeCategory = '全部';
+      renderAll();
+      closeAddModal();
+      showToast('已還原預設 4 款遊戲');
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (!lightboxModal.classList.contains('hidden')) {
+          closeLightbox();
+        } else if (!detailModal.classList.contains('hidden')) {
+          closeDetailSheet();
+        } else if (!addModal.classList.contains('hidden')) {
+          closeAddModal();
+        }
+      }
+    });
+
+    // Boot Application Immediately
+    (function initApp() {
+      gamesState = loadCatalog();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
